@@ -23,8 +23,8 @@ GF = 11                # ground floor: sign with the month + shop
 FH = 4                 # floor: 3 rows + slab
 MAXF = 10
 X0 = 4
-WIDTHS = {"torre": 30, "gama": 28, "yuyi": 24, "rey": 22}   # landmarks take two spaces
-NARROW = 14
+WIDTHS = {"gama": 42, "torre": 28, "yuyi": 22, "rey": 20}   # GAMA takes a whole block, as in real life
+NARROW = 13
 VIA = 27               # far viaduct row
 MESES = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SET", "OCT", "NOV", "DIC"]
 SHOP_WORDS = ["GALERIA", "POLOS", "JEANS", "MODA", "TEXTIL", "TELAS", "CALZADO", "VESTIDOS"]
@@ -336,10 +336,18 @@ def main(src, out):
                 yy = ty - 4 + round(t * t * 3)
                 put(x, yy, "#9a9c9f")
                 put(x, yy + 1, "#6c6e71")
-            lx_ = mid - 8
-            for ch, col in (("G", "#d62f3c"), ("A", "#f2c230"), ("M", "#d6457a"), ("A", "#19a9a0")):
-                font_at(ch, lx_, ty + 3, col)
-                lx_ += len(FONT[ch][0]) + 1
+            sc_ = 2 if BW >= 34 else 1                    # big letters on a big building
+            letters = (("G", "#d62f3c"), ("A", "#f2c230"), ("M", "#d6457a"), ("A", "#19a9a0"))
+            lw_ = sum((len(FONT[ch][0]) + 1) * sc_ for ch, _ in letters) - sc_
+            lx_ = mid - lw_ // 2
+            for ch, col in letters:
+                for rr, row in enumerate(FONT[ch]):
+                    for cc, bit in enumerate(row):
+                        if bit == "1":
+                            for dy in range(sc_):
+                                for dx in range(sc_):
+                                    put(lx_ + cc * sc_ + dx, ty + 3 + rr * sc_ + dy, col)
+                lx_ += (len(FONT[ch][0]) + 1) * sc_
             for x in range(pl + 1, pr):                   # entrance canopy
                 put(x, base - 1, "#c8323a")
         elif kind == "yuyi":
