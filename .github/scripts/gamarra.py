@@ -19,13 +19,13 @@ from pixlib import BAYER, FONT, shade, text_rects  # noqa: E402
 
 GW, GH, PX = 225, 80, 4
 STREET = 62            # building base
-GF = 7                 # ground floor (shop + sign)
+GF = 11                # ground floor: sign with the month + shop
 FH = 4                 # floor: 3 rows + slab
-MAXF = 11
+MAXF = 9
 X0, BW = 4, 18
 VIA = 27               # far viaduct row
-MESES = ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO",
-         "SETIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"]
+MESES = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SET", "OCT", "NOV", "DIC"]
+SHOP_WORDS = ["GALERIA", "POLOS", "JEANS", "MODA", "TEXTIL", "TELAS", "CALZADO", "VESTIDOS"]
 SKIN = ["#8d5a3b", "#a0694a", "#7a4c33", "#b07a58"]
 CLOTH = ["#c0392b", "#2e86c1", "#f4d03f", "#ecf0f1", "#16a085", "#e2539a", "#7d3c98", "#e67e22", "#2b2d33"]
 
@@ -127,6 +127,9 @@ def main(src, out):
                 ("#f2c230", "#c0392b"), ("#19a974", "#ffffff"), ("#2b2d33", "#f2c230")]
     lit_cols = ["#ffe9b0", "#fff4d6", "#eaf6ff", "#d8eeff"]
     tops, blink = [], []
+    by_size = sorted(range(12), key=lambda i: -ms[i]["total"])
+    iconic = {by_size[0]: "torre", by_size[1]: "gama", by_size[2]: "yuyi", by_size[3]: "rey"}
+    lit_frac = [m["active"] / max(1, m["days"]) for m in ms]
     kinds = ["glass", "concrete", "painted", "glass", "concrete", "painted",
              "concrete", "glass", "painted", "concrete", "glass", "concrete"]
     rnd.shuffle(kinds)
@@ -198,10 +201,17 @@ def main(src, out):
         # shop front: sign band + open shutter with clothes
         sc, tc = sign_pal[(i * 5) % len(sign_pal)]
         for x in range(x0 + 1, x0 + BW - 1):
-            for y in range(STREET - GF, STREET - GF + 3):
+            for y in range(STREET - GF, STREET - GF + 7):
                 put(x, y, sc)
-            if rnd.random() < .5:
-                put(x, STREET - GF + 1, tc)
+        mes = MESES[mo["m"] - 1]
+        mw = sum(len(FONT[c][0]) + 1 for c in mes) - 1
+        cx = x0 + (BW - mw) // 2
+        for ch in mes:
+            for rr, row in enumerate(FONT[ch]):
+                for cc, bit in enumerate(row):
+                    if bit == "1":
+                        put(cx + cc, STREET - GF + 1 + rr, tc)
+            cx += len(FONT[ch][0]) + 1
         for x in range(x0 + 1, x0 + BW - 1):
             for y in range(STREET - 4, STREET):
                 put(x, y, "#3a3236")
@@ -223,16 +233,161 @@ def main(src, out):
             for y in range(ty - 7, ty):
                 put(x0 + 12, y, "#202228")
 
-    # vertical signs with the month, hanging off the facades (drawn after all buildings)
+    # cables across the street, in front of everything above street level
+    for _ in range(4):
+        xa, xb = rnd.randint(-20, GW), rnd.randint(-20, GW)
+        if abs(xa - xb) < 40:
+            xb = xa + 60
+        ya, yb = rnd.randint(16, 40), rnd.randint(16, 40)
+        sag = rnd.randint(3, 8)
+        a, b = min(xa, xb), max(xa, xb)
+        for x in range(max(0, a), min(GW, b)):
+            t = (x - a) / (b - a)
+            y = ya + (yb - ya) * t + sag * 4 * t * (1 - t)
+            put(x, int(round(y)), "#3a3b42")
+
+    # ── the four landmarks ─────────────────────────────────────────────
+    def lit_cell(i):
+        return rnd.random() < lit_frac[i]
+
+    def font_at(text, x, y, color):
+        for ch in text:
+            for rr, row in enumerate(FONT[ch]):
+                for cc, bit in enumerate(row):
+                    if bit == "1":
+                        put(x + cc, y + rr, color)
+            x += len(FONT[ch][0]) + 1
+
+    warm = ["#ffe9b0", "#fff4d6", "#ffd98a"]
+    for i, kind in iconic.items():
+        x0, ty, base = X0 + i * BW, tops[i], STREET - GF
+        if kind == "torre":
+            # La Torre de Gamarra: glass cylinder, green cone, side glass blocks
+            for x in list(range(x0, x0 + 4)) + list(range(x0 + 14, x0 + BW)):
+                for y in range(ty + 6, base):
+                    c = "#93a6ba" if (y - ty) % 3 else "#6d8196"
+                    if (y - ty) % 3 and lit_cell(i) and rnd.random() < .5:
+                        c = rnd.choice(warm)
+                    put(x, y, c)
+                put(x, ty + 6, "#b7c6d4")
+            cyl = ["#3e5d7a", "#56789a", "#7da3c4", "#a9cbe6", "#c8e2f5",
+                   "#b5d6ef", "#8fb5d6", "#6a8fb2", "#4e7193", "#3b5876"]
+            waist = ty + (base - ty) // 2
+            for y in range(ty, base):
+                for k, c in enumerate(cyl):
+                    x = x0 + 4 + k
+                    if abs(y - waist) <= 1 and k in (0, 9):
+                        continue
+                    cc = c
+                    if (y - ty) % 3 == 0:
+                        cc = shade(c, .78)
+                    elif lit_cell(i) and rnd.random() < .35:
+                        cc = rnd.choice(warm)
+                    put(x, y, cc)
+            for k in range(10):
+                put(x0 + 4 + k, waist - 2, "#2f4560")
+            for y in range(base - 9, base):             # ads on the lower floors
+                for k in range(10):
+                    if y < base - 5:
+                        put(x0 + 4 + k, y, ["#d6457a", "#e98fb3", "#2f6fd1"][(k // 4) % 3])
+                    else:
+                        put(x0 + 4 + k, y, ["#1f4fb5", "#4b7fd6"][(y + k) % 2])
+            for k in range(10):                          # gold band
+                put(x0 + 4 + k, ty - 1, "#d4a63a")
+                put(x0 + 4 + k, ty - 2, "#b8892a")
+            for r_ in range(6):                          # green cone
+                half = 5 - r_
+                for x in range(x0 + 9 - half, x0 + 9 + half):
+                    put(x, ty - 3 - r_, "#2f7a3a" if x < x0 + 9 else "#47a355")
+            put(x0 + 8, ty - 9, "#e8c23a")
+            put(x0 + 9, ty - 9, "#e8c23a")
+            put(x0 + 8, ty - 10, "#d4a63a")
+            put(x0 + 9, ty - 10, "#d4a63a")
+        elif kind == "gama":
+            # GAMA: grey striped wings, red pillars, dark glass, arched roof, coloured letters
+            for y in range(ty, base):
+                for x in list(range(x0, x0 + 3)) + list(range(x0 + 15, x0 + BW)):
+                    put(x, y, "#c9c9c6" if (y - ty) % 4 else "#9f9f9b")
+                for x in range(x0 + 4, x0 + 14):
+                    c = "#5f7f8a" if (x - x0) % 3 == 1 or (y - ty) % 3 == 0 else "#2f4a55"
+                    if c == "#2f4a55" and lit_cell(i) and rnd.random() < .45:
+                        c = rnd.choice(warm)
+                    put(x, y, c)
+                put(x0 + 3, y, "#c8323a")
+                put(x0 + 14, y, "#c8323a")
+            for x in range(x0 + 1, x0 + BW):              # arched roof
+                t = (x - (x0 + 8)) / 9
+                yy = ty - 3 + round(t * t * 3)
+                for y in range(yy, yy + 2):
+                    put(x, y, "#8d8f92" if y == yy else "#6c6e71")
+            for ch, col, dx in (("G", "#d62f3c", 2), ("A", "#f2c230", 6), ("M", "#d6457a", 10), ("A", "#19a9a0", 16)):
+                font_at(ch, x0 + dx - 1, ty + 3, col)
+        elif kind == "yuyi":
+            # Yuyi: cream corner building, brown louvres, two big green struts, red YUYI sign
+            for y in range(ty, base):
+                for x in range(x0, x0 + BW):
+                    c = "#e6dccb" if (y - ty) % 4 else "#cbbfa9"
+                    if (y - ty) % 4 in (1, 2) and x not in (x0, x0 + BW - 1):
+                        c = rnd.choice(warm) if lit_cell(i) and rnd.random() < .3 else "#7c8a96"
+                    put(x, y, c)
+                for x in range(x0 + 6, x0 + 12):
+                    put(x, y, "#a5493a" if (y - ty) % 2 else "#7e3428")
+            h = base - ty
+            for t in range(h):
+                put(x0 + 8 - round(t * 7 / h), ty + t, "#2f8a4a")
+                put(x0 + 9 + round(t * 7 / h), ty + t, "#2f8a4a")
+            sx, sy = x0 + BW - 7, base - 31
+            for y in range(sy, sy + 25):
+                for x in range(sx, sx + 6):
+                    put(x, y, "#ffffff")
+                put(sx, y, "#c0392b")
+                put(sx + 5, y, "#c0392b")
+            for k, ch in enumerate("YUYI"):
+                font_at(ch, sx + 1, sy + 1 + k * 6, "#c0392b")
+            for k in range(4):                           # red arrow
+                for x in range(sx + k, sx + 6 - k):
+                    put(x, sy + 25 + k, "#c0392b")
+        elif kind == "rey":
+            # El Rey: yellow-tiled building, white sign with green letters, crown, welcome arrow
+            for y in range(ty, base):
+                for x in range(x0, x0 + BW):
+                    c = "#d8b84a" if (x + y) % 3 else "#c9a63c"
+                    if (y - ty) % 4 in (1, 2) and (x - x0) % 5 in (1, 2, 3):
+                        c = rnd.choice(warm) if lit_cell(i) and rnd.random() < .5 else "#3a3f4a"
+                    put(x, y, c)
+            sx, sy = x0 + 1, base - 31
+            for y in range(sy, sy + 26):
+                for x in range(sx, sx + 9):
+                    put(x, y, "#f1f0e6" if (y - sy) % 7 else "#9a9a92")
+            font_at("EL", sx + 1, sy + 1, "#1f6b4a")
+            for k, ch in enumerate("REY"):
+                font_at(ch, sx + 3, sy + 8 + k * 6, "#1f6b4a")
+            for x in range(sx, sx + 9):                  # crown
+                put(x, sy - 1, "#e8c23a")
+                put(x, sy - 2, "#e8c23a")
+            for x in (sx, sx + 4, sx + 8):
+                put(x, sy - 3, "#e8c23a")
+                put(x, sy - 4, "#f2d04a")
+            for y in (sy + 27, sy + 28):                  # BIENVENIDOS arrow
+                for x in range(sx, sx + 15):
+                    put(x, y, "#e8c23a")
+                for x in range(sx + 1, sx + 14, 2):
+                    put(x, sy + 27, "#c0392b")
+            put(sx + 15, sy + 27, "#e8c23a")
+            put(sx + 15, sy + 28, "#e8c23a")
+            put(sx + 16, sy + 27, "#e8c23a")
+
+    # vertical shop signs on the other galerías (drawn after all buildings)
     for i, mo in enumerate(ms):
         x0 = X0 + i * BW
+        if i in iconic:
+            continue
         sc, tc = sign_pal[(i * 5 + 2) % len(sign_pal)]
-        name = MESES[mo["m"] - 1]
         avail = (STREET - GF) - tops[i] - 3
-        if len(name) * 6 + 1 > avail:
-            name = name[:3]
-        if len(name) * 6 + 1 > avail:
-            name = name[:max(1, (avail - 1) // 6)]
+        fits = [w for w in SHOP_WORDS if len(w) * 6 + 1 <= avail]
+        if not fits:
+            continue
+        name = fits[(i * 3) % len(fits)]
         h = len(name) * 6 + 1
         sx = x0 + (BW - 6 if i % 2 else 1)
         sy = (STREET - GF) - 2 - h
@@ -247,19 +402,6 @@ def main(src, out):
                 for c, bit in enumerate(row):
                     if bit == "1":
                         put(sx + 1 + c, sy + 1 + k * 6 + r, tc)
-
-    # cables across the street, in front of everything above street level
-    for _ in range(4):
-        xa, xb = rnd.randint(-20, GW), rnd.randint(-20, GW)
-        if abs(xa - xb) < 40:
-            xb = xa + 60
-        ya, yb = rnd.randint(16, 40), rnd.randint(16, 40)
-        sag = rnd.randint(3, 8)
-        a, b = min(xa, xb), max(xa, xb)
-        for x in range(max(0, a), min(GW, b)):
-            t = (x - a) / (b - a)
-            y = ya + (yb - ya) * t + sag * 4 * t * (1 - t)
-            put(x, int(round(y)), "#3a3b42")
 
     # ── street: paved jirón with the yellow circle ──────────────────────
     for y in range(STREET, GH):
@@ -422,33 +564,26 @@ def main(src, out):
         walkers.append(f'<g class="{rnd.choice(["wr", "wl"])}" style="animation-duration:{dur:.0f}s;'
                        f'animation-delay:-{rnd.uniform(0, dur):.0f}s"><g transform="translate(0,{rnd.randint(STREET + 1, STREET + 6)})">{body}</g></g>')
 
-    # Larico: green neon on a tall galería
-    order = sorted(range(12), key=lambda i: tops[i])
-    li = next(i for i in order if i != peak)
-    lx = X0 + li * BW + (1 if li % 2 else BW - 6)
-    ly = tops[li] + 2
-    neon = [f'<rect x="{lx}" y="{ly}" width="5" height="{6 * 6 + 1}" fill="#0b3d24"/>',
-            f'<rect x="{lx + .25}" y="{ly + .25}" width="4.5" height="{6 * 6 + .5}" fill="none" stroke="#25d366" stroke-width="0.5"/>']
-    for k, ch in enumerate("LARICO"):
-        r, _ = text_rects(ch, lx + 1, ly + 1 + k * 6, 1, "#8affba")
-        neon.append(r)
-
-    # rooftop billboard on the busiest month
-    num, nw = text_rects(f"{ms[peak]['total']:,}", 0, 0, 1, "#ffffff")
-    bbw = nw + 4
-    bbx = X0 + peak * BW + (BW - bbw) // 2
-    pty = tops[peak]
-    billboard = (f'<rect x="{bbx}" y="{pty - 12}" width="{bbw}" height="7" fill="#d62f3c"/>'
-                 f'<rect x="{bbx}" y="{pty - 12}" width="{bbw}" height="1" fill="#ff6b5b"/>'
-                 f'<g transform="translate({bbx + 2},{pty - 11})">{num}</g>'
-                 f'<rect x="{bbx + 1}" y="{pty - 5}" width="1" height="5" fill="#2b2d33"/>'
-                 f'<rect x="{bbx + bbw - 2}" y="{pty - 5}" width="1" height="5" fill="#2b2d33"/>')
+    # Larico: rooftop green neon on the tallest ordinary galería
+    li = min((i for i in range(12) if i not in iconic), key=lambda i: tops[i])
+    lw = 25
+    lx = X0 + li * BW + BW // 2 - lw // 2
+    ly = tops[li] - 11
+    neon = [f'<rect x="{lx + 4}" y="{ly + 7}" width="1" height="4" fill="#2b2d33"/>',
+            f'<rect x="{lx + lw - 5}" y="{ly + 7}" width="1" height="4" fill="#2b2d33"/>',
+            f'<rect x="{lx}" y="{ly}" width="{lw}" height="7" fill="#0b3d24"/>',
+            f'<rect x="{lx + .25}" y="{ly + .25}" width="{lw - .5}" height="6.5" fill="none" stroke="#25d366" stroke-width="0.5"/>']
+    r_, _ = text_rects("LARICO", lx + 1, ly + 1, 1, "#8affba")
+    neon.append(r_)
 
     blinks = "".join(f'<rect class="bl" x="{x}" y="{y}" width="3" height="3" fill="#2f3442" '
                      f'style="animation-delay:{rnd.uniform(0, 7):.1f}s"/>' for x, y in blink[:12])
 
-    title, _ = text_rects(f"{total:,} CONTRIBUTIONS · JR. GAMARRA", 0, 0, 1, "#ffffff")
-    sub, sw = text_rects("1 GALERIA = 1 MONTH · LIT WINDOW = DAY WITH CODE", 0, 0, 1, "#e9e2ea")
+    title, tw = text_rects(f"{total:,} CONTRIBUTIONS", 0, 0, 1, "#ffffff")
+    l2, w2 = text_rects("· JR. GAMARRA", 0, 0, 1, "#f2d04a")
+    sw = tw + 4 + w2
+    peak_x = X0 + by_size[0] * BW
+    plate_x = 3 if peak_x > sw + 14 else GW - sw - 9
 
     W, H = GW * PX, GH * PX
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img"
@@ -482,10 +617,9 @@ def main(src, out):
     <g class="neon">{"".join(neon)}</g>
     {"".join(walkers)}
     {"".join(carts)}
-    <rect x="3" y="2" width="{sw + 6}" height="17" fill="#1c1f2b" opacity="0.75"/>
-    <g transform="translate(6,5)">{title}</g>
-    <g transform="translate(6,12)">{sub}</g>
-    {billboard}
+    <rect x="{plate_x}" y="2" width="{sw + 6}" height="10" fill="#1c1f2b" opacity="0.78"/>
+    <g transform="translate({plate_x + 3},4)">{title}</g>
+    <g transform="translate({plate_x + 3 + tw + 4},4)">{l2}</g>
   </g>
 </svg>
 '''
