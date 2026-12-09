@@ -324,94 +324,89 @@ def main(src, out):
     train_w = len(trows[0])
 
     # ── cargadores: blue uniform, blue cart with number, load on top ───
-    def cargador(num, step, cargo):
-        """Side view, walking right: the cargador in front, leaning, one arm back on the
-        handle, pulling a tilted hand cart piled with rolls tied with rope."""
-        Wd, Hd = 25, 24
+    def cargador(step, bands):
+        """Side view, walking right: the cargador in front pulls with his arms down
+        on the handles; behind him the tilted cart carries a load of plastic-wrapped
+        fabric rolls that rises above his head."""
+        Wd, Hd = 25, 25
         rows = [["."] * Wd for _ in range(Hd)]
 
         def p(x, y, ch):
             if 0 <= y < Hd and 0 <= x < Wd:
                 rows[y][x] = ch
-        hi, body, lo = cargo
-        # load: rolls stacked, leaning back as it rises
-        for y in range(2, 20):
-            lean = (19 - y) // 5
-            xa, xb = 2 - lean + 2, 13 - lean
-            if y < 4:
+        # the load: bands of rolls, leaning forward over the cargador as it rises
+        for y in range(1, 21):
+            off = round((20 - y) * 0.22)
+            xa, xb = 2 + off, 15 + off
+            if y < 3:
                 xa, xb = xa + 1, xb - 1
+            band = bands[(y - 1) // 3 % len(bands)]
+            ch = band[(y - 1) % 3]
             for x in range(xa, xb):
-                p(x, y, (hi, body, body, lo)[y % 4])
-        for k in range(2):                       # ropes
-            for t in range(0, 16, 2):
-                p(5 + k * 4 + t // 2 - (16 - t) // 5, 3 + t, "W")
-        # small blue plate; only the lead cart carries a number
-        if num:
-            d = text_grid(num, "X")
-            pw = len(d[0]) + 2
-            x0 = 13 - pw
-            for x in range(x0, x0 + pw):
-                for y in range(13, 20):
-                    p(x, y, "B")
-            for r, row in enumerate(d):
-                for c, ch in enumerate(row):
-                    if ch == "X":
-                        p(x0 + 1 + c, 14 + r, "Y")
-        else:
-            for x in range(8, 13):
-                for y in range(16, 19):
-                    p(x, y, "B")
-        # cart: red frame, handle, wheel
-        for y in range(11, 21):
-            p(13, y, "r")
-        for x in range(2, 14):
-            p(x, 20, "r")
-        p(14, 13, "r")
-        p(15, 13, "r")
-        for x, y in [(5, 20), (6, 20), (4, 21), (7, 21), (4, 22), (7, 22), (5, 23), (6, 23)]:
+                p(x, y, ch)
+            p(xa, y, band[2])                        # shadowed back edge
+            if y % 3 == 2 and y > 3:                 # roll ends showing on the side
+                p(xb - 1, y, "O")
+        for t in range(0, 19, 2):                    # rope
+            p(9 + round((19 - t) * 0.22) - 1, 1 + t, "W")
+        for y in (8, 14):                            # white plastic bags hanging
+            p(2 + round((20 - y) * 0.22) - 1, y, "X")
+            p(2 + round((20 - y) * 0.22) - 1, y + 1, "X")
+        # tilted red frame from the wheels up to the handles at his hip
+        for t in range(10):
+            p(6 + t, 21 - round(t * 0.7), "r")
+        for x, y in [(5, 21), (6, 21), (7, 21), (4, 22), (8, 22), (4, 23), (8, 23), (5, 24), (6, 24), (7, 24)]:
             p(x, y, "k")
-        p(5, 21, "k"), p(6, 22, "k"), p(5, 22, "g"), p(6, 21, "g")
-        # the cargador
-        fig = {6: [(20, "h"), (21, "h")],
-               7: [(19, "h"), (20, "h"), (21, "h"), (22, "s")],
-               8: [(20, "s"), (21, "s"), (22, "s")],
-               9: [(19, "R"), (20, "R"), (21, "R")],
+        for x, y in [(5, 22), (6, 22), (7, 22), (5, 23), (6, 23), (7, 23)]:
+            p(x, y, "g")
+        p(6, 23, "k")
+        # the cargador: red bandana, blue polo, light shorts, arms down to the handles
+        fig = {7: [(19, "R"), (20, "R"), (21, "R")],
+               8: [(18, "R"), (19, "h"), (20, "s"), (21, "s")],
+               9: [(19, "s"), (20, "s"), (21, "s")],
                10: [(18, "P"), (19, "P"), (20, "P"), (21, "P")],
-               11: [(18, "P"), (19, "P"), (20, "Q"), (21, "P")],
-               12: [(17, "P"), (18, "P"), (19, "P"), (20, "P"), (16, "R")],
-               13: [(17, "P"), (18, "P"), (19, "P"), (20, "P"), (16, "s")],
-               14: [(17, "T"), (18, "T"), (19, "T"), (20, "T")],
-               15: [(17, "T"), (18, "T"), (19, "T")]}
+               11: [(17, "s"), (18, "P"), (19, "P"), (20, "Y"), (21, "P")],
+               12: [(17, "s"), (18, "P"), (19, "P"), (20, "P"), (21, "P")],
+               13: [(16, "s"), (18, "P"), (19, "P"), (20, "P"), (21, "P")],
+               14: [(16, "s"), (18, "S"), (19, "S"), (20, "S"), (21, "S")],
+               15: [(18, "S"), (19, "S"), (20, "S"), (21, "S")],
+               16: [(18, "S"), (19, "S"), (20, "S"), (21, "S")]}
         for y, cells in fig.items():
             for x, ch in cells:
                 p(x, y, ch)
         if step:
-            legs = [(17, 16), (16, 17), (15, 18), (14, 19), (19, 16), (20, 17), (21, 18), (21, 19)]
-            shoes = [(13, 19), (22, 19)]
+            legs = [(18, 17), (17, 18), (16, 19), (21, 17), (22, 18), (22, 19)]
+            shoes = [(15, 20), (16, 20), (22, 20), (23, 20)]
         else:
-            legs = [(17, 16), (17, 17), (17, 18), (18, 16), (18, 17), (19, 18)]
-            shoes = [(16, 19), (17, 19), (19, 19), (20, 19)]
+            legs = [(19, 17), (19, 18), (19, 19), (20, 17), (20, 18), (20, 19)]
+            shoes = [(18, 20), (19, 20), (20, 20), (21, 20)]
         for x, y in legs:
-            p(x, y, "T")
+            p(x, y, "s")
         for x, y in shoes:
-            p(x, y, "k")
+            p(x, y, "w")
         return ["".join(r) for r in rows]
 
-    pal = {"B": "#2f4fa8", "Y": "#f2d04a", "W": "#d9c9a0", "r": "#c0392b", "k": "#151619", "g": "#8a8f96",
-           "h": "#1c1a1a", "s": "#8d5a3b", "R": "#c0392b", "P": "#2747b0", "Q": "#f2d04a", "T": "#18191d",
-           "a": "#b9bfc6", "b": "#8e949b", "c": "#62676e",
-           "d": "#f0b3c8", "e": "#cc6d8e", "f": "#8f4560",
-           "i": "#f6f2e8", "j": "#d9d2c1", "l": "#a69e8c"}
-    loads = [("a", "b", "c"), ("d", "e", "f"), ("a", "b", "c"), ("i", "j", "l")]
+    pal = {"r": "#c0392b", "k": "#151619", "g": "#8a8f96", "W": "#2d2f36", "X": "#eef1f3", "O": "#f3f1ea",
+           "h": "#1c1a1a", "s": "#8d5a3b", "R": "#d62f3c", "P": "#2747b0", "Y": "#f2d04a", "S": "#d8cdb5",
+           "w": "#e8e8e8",
+           "1": "#8db8ef", "2": "#3d6fc4", "3": "#2b4f91",
+           "4": "#f6bfd3", "5": "#e58fb0", "6": "#b8667f",
+           "7": "#cfe6fb", "8": "#93c2ee", "9": "#6a9ccc",
+           "a": "#c3c8ce", "b": "#9ba1a8", "c": "#6d7279",
+           "d": "#f4f6f7", "e": "#dfe3e6", "f": "#b9bec3"}
+    blue, pink, sky_, grey, white = "123", "456", "789", "abc", "def"
+    loads = [[white, blue, pink, sky_, blue, pink, blue],
+             [grey, grey, grey, grey, grey, grey, grey],
+             [pink, blue, sky_, pink, white, blue, sky_],
+             [sky_, white, pink, blue, pink, sky_, blue]]
     carts = []
-    specs = [("", 36, -4, False), ("", 44, -22, True), ("", 40, -14, False), ("", 50, -35, True)]
-    for k, (num, dur, delay, left) in enumerate(specs):
-        cargo = loads[k % len(loads)]
-        inner = (f'<g class="fa">{rle(cargador(num, True, cargo), pal)}</g>'
-                 f'<g class="fb">{rle(cargador(num, False, cargo), pal)}</g>')
+    specs = [(36, -4, False), (44, -22, True), (40, -14, False), (50, -35, True)]
+    for k, (dur, delay, left) in enumerate(specs):
+        inner = (f'<g class="fa">{rle(cargador(True, loads[k]), pal)}</g>'
+                 f'<g class="fb">{rle(cargador(False, loads[k]), pal)}</g>')
         if left:
             inner = f'<g transform="translate(25,0) scale(-1,1)">{inner}</g>'
-        y = GH - 24 - (k % 2)
+        y = GH - 25 - (k % 2)
         carts.append(f'<g class="{"cl" if left else "cr"}" style="animation-duration:{dur}s;animation-delay:{delay}s">'
                      f'<g transform="translate(0,{y})">{inner}</g></g>')
 
