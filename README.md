@@ -1,4 +1,5 @@
 <p align="center"><img src="assets/gamarra.svg" alt="My last year on GitHub drawn as Jirón Gamarra in Lima, in pixel art: twelve galerías, one per month; floors are contributions and lit windows are days with code" width="100%"></p>
+<p align="center"><sub>My last year on GitHub as Jirón Gamarra, Lima: each galería is a month, floors are contributions, lit windows are days with code.</sub></p>
 
 # Kevin Navarro
 
