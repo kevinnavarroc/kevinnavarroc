@@ -7,7 +7,7 @@ I build AI agents, data APIs and applied ML systems.
 
 ## Selected work
 
-**[Latinfo](https://latinfo.dev)** — Open-source (AGPL) Know Your Business (KYB) verification API built on public data from 10 Latin American countries. Runs on Cloudflare Workers with TypeScript and Hono. Includes an MCP server, [OpenRUC](https://openruc.com) ([repo](https://github.com/carrerahaus/openruc)), and public-procurement recommendations based on embeddings. CLI: [`@carrerahaus/latinfo`](https://www.npmjs.com/package/@carrerahaus/latinfo).
+**[Latinfo](https://latinfo.dev)** — Know Your Business (KYB) verification API built on public data from 10 Latin American countries; its search engine ([`@latinfo/engine`](https://www.npmjs.com/package/@latinfo/engine)) and CLI are open source (MIT). Runs on Cloudflare Workers with TypeScript and Hono. Includes an MCP server, [OpenRUC](https://openruc.com) ([repo](https://github.com/carrerahaus/openruc)), and public-procurement recommendations based on embeddings. CLI: [`@carrerahaus/latinfo`](https://www.npmjs.com/package/@carrerahaus/latinfo).
 
 **Larico** — WhatsApp AI agent for a textile manufacturer in Gamarra. It operates SAP and supplier portals as a regular user (Midscene, Playwright) and has handled deals worth PEN 500K end to end. Private, owned by the employer.
 
