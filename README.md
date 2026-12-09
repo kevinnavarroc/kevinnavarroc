@@ -9,7 +9,7 @@ I build AI agents, data APIs and applied ML systems.
 
 **[Latinfo](https://latinfo.dev)** — Know Your Business (KYB) verification API built on public data from 10 Latin American countries; its search engine ([`@latinfo/engine`](https://www.npmjs.com/package/@latinfo/engine)) and CLI are open source (MIT). Runs on Cloudflare Workers with TypeScript and Hono. Includes an MCP server, [OpenRUC](https://openruc.com) ([repo](https://github.com/carrerahaus/openruc)), and public-procurement recommendations based on embeddings. CLI: [`@carrerahaus/latinfo`](https://www.npmjs.com/package/@carrerahaus/latinfo).
 
-**Larico** — WhatsApp AI agent for a textile manufacturer in Gamarra. It operates SAP and supplier portals as a regular user (Midscene, Playwright) and has handled deals worth PEN 500K end to end. Private, owned by the employer.
+**Larico** — WhatsApp AI agent for a textile manufacturer in Gamarra. It operates SAP and supplier portals as a regular user (Midscene, Playwright) and handles real customer orders end to end. Private, owned by the employer.
 
 **[Hack the Andes 2026](https://github.com/b3rs3rk1ng/hacktheandes)** — YOLO11s detector for cacao frosty pod rot (moniliasis), with open weights.
 
