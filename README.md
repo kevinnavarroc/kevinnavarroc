@@ -3,7 +3,7 @@
 Software & AI Engineer in Lima, Peru. Computer Engineering at PUCP (thesis 2026).
 I build AI agents, data APIs and applied ML systems.
 
-<!-- WRAPPED -->
+<p align="center"><img src="assets/wrapped-2026.png" alt="Kevin Navarro · 2026 on GitHub: 4,889 contributions (includes private work, anonymized)" width="540"></p>
 
 ## Selected work
 
