@@ -1,9 +1,9 @@
+<p align="center"><img src="assets/gamarra.svg" alt="My last year on GitHub drawn as Jirón Gamarra in Lima, in pixel art: twelve galerías, one per month; floors are contributions and lit windows are days with code" width="100%"></p>
+
 # Kevin Navarro
 
 Software & AI Engineer in Lima, Peru. Computer Engineering at PUCP (thesis 2026).
 I build AI agents, data APIs and applied ML systems.
-
-<p align="center"><img src="assets/wrapped-2026.png" alt="Kevin Navarro · 2026 on GitHub: 4,889 contributions (includes private work, anonymized)" width="540"></p>
 
 ## Selected work
 
