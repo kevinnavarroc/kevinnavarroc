@@ -11,7 +11,7 @@ I build AI agents, data APIs and applied ML systems.
 
 **Larico** — WhatsApp AI agent for a textile manufacturer in Gamarra. It operates SAP and supplier portals as a regular user (Midscene, Playwright) and handles real customer orders end to end. Private, owned by the employer.
 
-**[Hack the Andes 2026](https://github.com/b3rs3rk1ng/hacktheandes)** — YOLO11s detector for cacao frosty pod rot (moniliasis), with open weights.
+**[Hack the Andes 2026](https://github.com/kevinnavarroc/hacktheandes)** — YOLO11s detector for cacao frosty pod rot (moniliasis), with open weights.
 
 ## Research
 
@@ -19,7 +19,7 @@ I build AI agents, data APIs and applied ML systems.
 
 ## Awards and recognition
 
-- 3rd place, Hackatón Nacional TransformaGob 2026 (PCM), with [Qellqa Voz](https://github.com/b3rs3rk1ng/qellqa-voz).
+- 3rd place, Hackatón Nacional TransformaGob 2026 (PCM), with [Qellqa Voz](https://github.com/kevinnavarroc/qellqa-voz).
 - Winner, ENEISOFT 2024, with NexoTransparente.
 - TraceVida, featured as a [case study in the BSV Hub](https://hub.bsvblockchain.org/case-study-library/health/tracevida-health).
 
@@ -29,4 +29,4 @@ TypeScript, Python, SQL, Node.js, Next.js, PostgreSQL, Cloudflare Workers, AWS, 
 
 ## Contact
 
-[LinkedIn: linkedin.com/in/nkevin](https://linkedin.com/in/nkevin)
+[LinkedIn: linkedin.com/in/kevinnavarroc](https://linkedin.com/in/kevinnavarroc)
